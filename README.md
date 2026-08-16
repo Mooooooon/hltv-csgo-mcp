@@ -31,6 +31,23 @@ $env:HLTV_COOKIE = "cf_clearance=...; __cf_bm=..."
 
 The server only sends automated requests to `https://www.hltv.org` pages. It does not scrape logged-in or premium content.
 
+## Cloudflare and curl-impersonate
+
+HLTV.org may challenge normal `curl` by TLS fingerprint rather than User-Agent. On Linux servers, the recommended fix is [curl-impersonate](https://github.com/lwthiker/curl-impersonate), which mimics Chrome's TLS handshake.
+
+```bash
+# Linux
+HLTV_CURL_BINARY="/usr/local/bin/curl_chrome124" node dist/cli.js
+```
+
+```powershell
+# Windows
+$env:HLTV_CURL_BINARY = "C:\tools\curl-impersonate\curl_chrome124.exe"
+node dist/cli.js
+```
+
+If `HLTV_CURL_BINARY` is unset, the server uses the system `curl`. You can also configure `PATH` so `curl` itself points to the impersonated binary, but the explicit variable is more predictable.
+
 ## Install and run
 
 From a source checkout:
@@ -123,5 +140,6 @@ node --input-type=module -e "import { loadConfig, HltvHtmlDataSource } from './d
 Project code is MIT licensed. HLTV match, team, player, and event data is displayed for reference and remains subject to HLTV.org's terms of use. Tool results include attribution, source page, and fetch time. Logos, player photos, and other media are not downloaded or redistributed.
 
 See [HLTV.org](https://www.hltv.org/) before deploying or modifying request behavior.
+
 
 

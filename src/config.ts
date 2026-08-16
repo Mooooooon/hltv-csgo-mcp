@@ -8,6 +8,7 @@ export interface AppConfig {
   requestTimeoutMs: number;
   cookie: string | null;
   proxy: string | null;
+  curlBinary: string | null;
 }
 
 export function defaultUserAgent(platform: NodeJS.Platform = process.platform): string {
@@ -18,6 +19,10 @@ export function defaultUserAgent(platform: NodeJS.Platform = process.platform): 
     return "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/124 Safari/537.36";
   }
   return "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36";
+}
+
+export function defaultCurlBinary(platform: NodeJS.Platform = process.platform): string {
+  return platform === "win32" ? "curl.exe" : "curl";
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
@@ -38,6 +43,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     requestIntervalMs,
     requestTimeoutMs,
     cookie: env.HLTV_COOKIE?.trim() || null,
-    proxy: env.HLTV_PROXY?.trim() || null
+    proxy: env.HLTV_PROXY?.trim() || null,
+    curlBinary: env.HLTV_CURL_BINARY?.trim() || null
   };
 }

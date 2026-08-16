@@ -1,6 +1,7 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import type { AppConfig } from "../config.js";
+import { defaultCurlBinary } from "../config.js";
 import { HltvError } from "../domain/errors.js";
 
 const execFileAsync = promisify(execFile);
@@ -28,12 +29,12 @@ export class CurlHtmlFetcher {
   constructor(
     private readonly config: Pick<
       AppConfig,
-      "userAgent" | "requestTimeoutMs" | "cookie" | "proxy"
+      "userAgent" | "requestTimeoutMs" | "cookie" | "proxy" | "curlBinary"
     >
   ) {}
 
   async fetch(url: string): Promise<HtmlResponse> {
-    const curlCommand = process.platform === "win32" ? "curl.exe" : "curl";
+    const curlCommand = this.config.curlBinary ?? defaultCurlBinary();
     const timeoutSeconds = Math.max(5, Math.ceil(this.config.requestTimeoutMs / 1_000));
     const args = [
       "-sS",
@@ -111,7 +112,7 @@ export class CurlHtmlFetcher {
       throw new HltvError(
         "upstream_unavailable",
         `HLTV.org returned HTTP 403${isCloudflareChallenge ? " (Cloudflare challenge)" : ""} for ${url}. ` +
-          "Try a different server egress IP, set HLTV_PROXY, or set HLTV_COOKIE to a valid cf_clearance cookie from the same IP/user-agent."
+          "Try a different server egress IP, set HLTV_PROXY, set HLTV_CURL_BINARY to curl-impersonate, or set HLTV_COOKIE to a valid cf_clearance cookie from the same IP/user-agent."
       );
     }
     if (!Number.isFinite(status) || status < 200 || status >= 300) {
@@ -121,3 +122,4 @@ export class CurlHtmlFetcher {
     return { status, html, finalUrl };
   }
 }
+
