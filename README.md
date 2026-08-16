@@ -21,10 +21,12 @@ This is an unofficial community project. It is not affiliated with or endorsed b
 - Node.js 22 or newer. The server uses Node's built-in SQLite module and does not require a native dependency build.
 - A `curl` executable on `PATH`. On Windows 10/11, `curl.exe` is included with the operating system.
 
-By default the server uses a browser-like User-Agent because HLTV.org serves its server-rendered pages through Cloudflare. Override it only if you have a working identifying User-Agent:
+By default the server uses a browser-like User-Agent because HLTV.org serves its server-rendered pages through Cloudflare. If the server IP receives a Cloudflare challenge, set `HLTV_PROXY` to a cleaner egress proxy or `HLTV_COOKIE` to a valid `cf_clearance` cookie obtained from a browser on the same IP and User-Agent. You can override the User-Agent when needed:
 
 ```powershell
 $env:HLTV_USER_AGENT = "MyCsAssistant/1.0 (developer@example.com)"
+$env:HLTV_PROXY = "http://127.0.0.1:7890"
+$env:HLTV_COOKIE = "cf_clearance=...; __cf_bm=..."
 ```
 
 The server only sends automated requests to `https://www.hltv.org` pages. It does not scrape logged-in or premium content.
@@ -121,4 +123,5 @@ node --input-type=module -e "import { loadConfig, HltvHtmlDataSource } from './d
 Project code is MIT licensed. HLTV match, team, player, and event data is displayed for reference and remains subject to HLTV.org's terms of use. Tool results include attribution, source page, and fetch time. Logos, player photos, and other media are not downloaded or redistributed.
 
 See [HLTV.org](https://www.hltv.org/) before deploying or modifying request behavior.
+
 

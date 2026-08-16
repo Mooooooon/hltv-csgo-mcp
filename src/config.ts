@@ -6,6 +6,8 @@ export interface AppConfig {
   cachePath: string;
   requestIntervalMs: number;
   requestTimeoutMs: number;
+  cookie: string | null;
+  proxy: string | null;
 }
 
 const DEFAULT_USER_AGENT =
@@ -27,6 +29,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     userAgent: env.HLTV_USER_AGENT?.trim() || DEFAULT_USER_AGENT,
     cachePath: cacheRoot,
     requestIntervalMs,
-    requestTimeoutMs
+    requestTimeoutMs,
+    cookie: env.HLTV_COOKIE?.trim() || null,
+    proxy: env.HLTV_PROXY?.trim() || null
   };
 }

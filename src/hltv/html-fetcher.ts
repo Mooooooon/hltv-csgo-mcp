@@ -13,8 +13,24 @@ export interface HtmlResponse {
 
 export type HtmlFetcher = (url: string) => Promise<HtmlResponse>;
 
+const BROWSER_HEADERS = [
+  "-H",
+  "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+  "-H",
+  "Accept-Language: en-US,en;q=0.9",
+  "-H",
+  "Cache-Control: no-cache",
+  "-H",
+  "Pragma: no-cache"
+];
+
 export class CurlHtmlFetcher {
-  constructor(private readonly config: Pick<AppConfig, "userAgent" | "requestTimeoutMs">) {}
+  constructor(
+    private readonly config: Pick<
+      AppConfig,
+      "userAgent" | "requestTimeoutMs" | "cookie" | "proxy"
+    >
+  ) {}
 
   async fetch(url: string): Promise<HtmlResponse> {
     const curlCommand = process.platform === "win32" ? "curl.exe" : "curl";
@@ -22,14 +38,26 @@ export class CurlHtmlFetcher {
     const args = [
       "-sS",
       "-L",
+      "--compressed",
       "--max-time",
       String(timeoutSeconds),
       "-A",
       this.config.userAgent,
+      ...BROWSER_HEADERS
+    ];
+
+    if (this.config.cookie) {
+      args.push("-H", `Cookie: ${this.config.cookie}`);
+    }
+    if (this.config.proxy) {
+      args.push("--proxy", this.config.proxy);
+    }
+
+    args.push(
       "-w",
       "\n__HLTV_HTTP_STATUS__:%{http_code}\n__HLTV_FINAL_URL__:%{url_effective}",
       url
-    ];
+    );
 
     let stdout: string;
     try {
@@ -74,6 +102,17 @@ export class CurlHtmlFetcher {
       throw new HltvError("rate_limited", `HLTV.org rate-limited the request for ${url}.`, {
         retryAfterSeconds: 30
       });
+    }
+    if (status === 403) {
+      const isCloudflareChallenge =
+        stdout.includes("Just a moment...") ||
+        stdout.includes("challenge-platform") ||
+        stdout.includes("cf-chl");
+      throw new HltvError(
+        "upstream_unavailable",
+        `HLTV.org returned HTTP 403${isCloudflareChallenge ? " (Cloudflare challenge)" : ""} for ${url}. ` +
+          "Try a different server egress IP, set HLTV_PROXY, or set HLTV_COOKIE to a valid cf_clearance cookie from the same IP/user-agent."
+      );
     }
     if (!Number.isFinite(status) || status < 200 || status >= 300) {
       throw new HltvError("upstream_unavailable", `HLTV.org returned HTTP ${status} for ${url}.`);
