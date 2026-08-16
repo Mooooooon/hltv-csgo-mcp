@@ -1,6 +1,6 @@
 {
   "name": "hltv-csgo-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Read-only MCP server and Codex skill for Counter-Strike schedules and results from HLTV.org.",
   "type": "module",
   "license": "MIT",
@@ -49,5 +49,14 @@
     "@types/node": "^24.10.0",
     "typescript": "^7.0.2",
     "vitest": "^4.1.10"
+  },
+  "author": "maoxianmoon",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Mooooooon/hltv-csgo-mcp.git"
+  },
+  "homepage": "https://github.com/Mooooooon/hltv-csgo-mcp#readme",
+  "bugs": {
+    "url": "https://github.com/Mooooooon/hltv-csgo-mcp/issues"
   }
 }

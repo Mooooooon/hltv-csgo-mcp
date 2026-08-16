@@ -1,5 +1,8 @@
 # hltv-csgo-mcp
 
+[![npm version](https://img.shields.io/npm/v/hltv-csgo-mcp)](https://www.npmjs.com/package/hltv-csgo-mcp)
+[![GitHub](https://img.shields.io/badge/GitHub-Mooooooon%2Fhltv--csgo--mcp-blue)](https://github.com/Mooooooon/hltv-csgo-mcp)
+
 Read-only MCP server and Codex skill for Counter-Strike schedules, results, teams, players, and events from HLTV.org.
 
 This is an unofficial community project. It is not affiliated with or endorsed by HLTV.org, Valve, or OpenAI.
@@ -118,3 +121,4 @@ node --input-type=module -e "import { loadConfig, HltvHtmlDataSource } from './d
 Project code is MIT licensed. HLTV match, team, player, and event data is displayed for reference and remains subject to HLTV.org's terms of use. Tool results include attribution, source page, and fetch time. Logos, player photos, and other media are not downloaded or redistributed.
 
 See [HLTV.org](https://www.hltv.org/) before deploying or modifying request behavior.
+
