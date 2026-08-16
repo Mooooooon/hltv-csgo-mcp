@@ -1,6 +1,6 @@
 {
   "name": "hltv-csgo-mcp",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Read-only MCP server and Codex skill for Counter-Strike schedules and results from HLTV.org.",
   "type": "module",
   "license": "MIT",
